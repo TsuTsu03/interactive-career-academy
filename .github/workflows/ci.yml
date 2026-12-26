@@ -35,7 +35,8 @@ jobs:
 
       # Verify code and database authoring before building. Warnings fail lint.
       - name: Typecheck
-        run: npx tsc --noEmit
+        # LayoutProps and PageProps come from types that Next.js generates.
+        run: npx next typegen && npx tsc --noEmit
 
       - name: Lint
         run: npx eslint . --max-warnings 0
