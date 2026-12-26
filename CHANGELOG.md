@@ -49,6 +49,9 @@ this repository yet, so nothing has actually been released.
 
 ### Changed
 
+- Baon Mode is now called Study Planner, and the Tanong Card is now the Question
+  Card, so every feature name follows the English-only rule in decision 10. Plans
+  already saved in a browser still open.
 - The curriculum is presented as its two programs, rebuilt to the Stitch
   screens, with both closed by default and each given its own colour.
 - Course size is stated under the per-project step count.

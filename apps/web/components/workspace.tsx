@@ -18,7 +18,7 @@ import { localProjectKey } from "@/lib/local-manifest";
 import { type Course, type Step } from "@/lib/lesson-ir";
 import { characterIssues, type CharacterIssue } from "@/lib/character-guard";
 import { conceptConnections } from "@/lib/concept-connections";
-import { baonStorageKey, restoreBaonPlan, type BaonPlan } from "@/lib/baon";
+import { studyPlanStorageKey, restoreStudyPlan, type StudyPlan } from "@/lib/study-plan";
 import {
   applyChallengeProgress,
   freshChallengeState,
@@ -226,7 +226,7 @@ export function Workspace({ course }: { course: Course }) {
   const [characterWarnings, setCharacterWarnings] = useState<CharacterIssue[]>([]);
   const [questionOpen, setQuestionOpen] = useState(false);
   const [questionCopied, setQuestionCopied] = useState(false);
-  const [baonPlan, setBaonPlan] = useState<BaonPlan | null>(null);
+  const [studyPlan, setStudyPlan] = useState<StudyPlan | null>(null);
   const [review, setReview] = useState<ReviewState>(freshReviewState());
   const [mistakes, setMistakes] = useState<MistakeState>(freshMistakeState());
   const liveRef = useRef<HTMLDivElement>(null);
@@ -319,11 +319,11 @@ export function Workspace({ course }: { course: Course }) {
     setReview(loadGlobalReviewState(curriculum));
     setMistakes(loadMistakeState());
     try {
-      const raw = localStorage.getItem(baonStorageKey);
+      const raw = localStorage.getItem(studyPlanStorageKey);
       const value: unknown = raw ? JSON.parse(raw) : null;
-      setBaonPlan(restoreBaonPlan(value, course));
+      setStudyPlan(restoreStudyPlan(value, course));
     } catch {
-      setBaonPlan(null);
+      setStudyPlan(null);
     }
   }, [course]);
 
@@ -648,9 +648,9 @@ export function Workspace({ course }: { course: Course }) {
   const projectSteps = course.steps.filter((candidate) => candidate.projectId === step.projectId);
   const projectStepIndex = projectSteps.findIndex((candidate) => candidate.id === step.id);
   const courseCompletion = Math.round((session.completedSteps.length / total) * 100);
-  const baonStepIndex = baonPlan?.stepIds.indexOf(step.id) ?? -1;
-  const baonActive = baonStepIndex >= 0;
-  const baonEndsHere = baonActive && baonStepIndex === (baonPlan?.stepIds.length ?? 0) - 1;
+  const planStepIndex = studyPlan?.stepIds.indexOf(step.id) ?? -1;
+  const planActive = planStepIndex >= 0;
+  const planEndsHere = planActive && planStepIndex === (studyPlan?.stepIds.length ?? 0) - 1;
   const questionText = failed[0]
     ? buildQuestion(course, step, failed[0], files)
     : "";
@@ -677,9 +677,9 @@ export function Workspace({ course }: { course: Course }) {
     announce("Question copied. You can paste it where you choose to ask for help.");
   }
 
-  function saveBaonExit() {
+  function saveStudyPlanExit() {
     try {
-      localStorage.removeItem(baonStorageKey);
+      localStorage.removeItem(studyPlanStorageKey);
       if (!isLast) {
         const next = course.steps[stepIdx + 1];
         localStorage.setItem(
@@ -864,14 +864,14 @@ export function Workspace({ course }: { course: Course }) {
             <p className="mt-2 text-[14px] leading-relaxed text-ash">{guidanceFor(step)}</p>
           </section>
 
-          {baonActive ? (
-            <section className="mb-5 border border-gold/40 bg-raised p-3.5" aria-label="Baon Mode plan">
+          {planActive ? (
+            <section className="mb-5 border border-gold/40 bg-raised p-3.5" aria-label="Study Planner plan">
               <p className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
-                <Icon name="schedule" size={15} /> Baon Mode
+                <Icon name="schedule" size={15} /> Study Planner
               </p>
               <p className="mt-2 text-[14px] leading-relaxed text-ash">
-                Step {baonStepIndex + 1} of {baonPlan?.stepIds.length}. About {baonPlan?.estimatedMinutes} minutes planned.
-                {baonEndsHere ? " Your planned session ends after this step." : ""}
+                Step {planStepIndex + 1} of {studyPlan?.stepIds.length}. About {studyPlan?.estimatedMinutes} minutes planned.
+                {planEndsHere ? " Your planned session ends after this step." : ""}
               </p>
             </section>
           ) : null}
@@ -928,7 +928,7 @@ export function Workspace({ course }: { course: Course }) {
                 </div>
               ) : null}
               <button type="button" onClick={() => setQuestionOpen(true)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded border border-hairline px-3 py-2 font-mono text-[11px] font-bold text-chalk">
-                <Icon name="help" size={16} /> Make a Tanong Card
+                <Icon name="help" size={16} /> Make a Question Card
               </button>
               {recoveryLevel === 1 ? (
                 <button type="button" onClick={() => setRecoveryLevel(2)} className="mt-3 ml-2 inline-flex min-h-11 items-center gap-2 rounded border border-hairline px-3 py-2 font-mono text-[11px] font-bold text-chalk">
@@ -959,11 +959,11 @@ export function Workspace({ course }: { course: Course }) {
           ) : null}
 
           {questionOpen && questionText ? (
-            <section className="mb-4 border border-plasma/40 bg-raised p-3" aria-labelledby="tanong-card-heading">
-              <h2 id="tanong-card-heading" className="font-mono text-[10px] font-bold uppercase tracking-widest text-plasma">Tanong Card</h2>
+            <section className="mb-4 border border-plasma/40 bg-raised p-3" aria-labelledby="question-card-heading">
+              <h2 id="question-card-heading" className="font-mono text-[10px] font-bold uppercase tracking-widest text-plasma">Question Card</h2>
               <p className="mt-2 text-[13px] leading-relaxed text-ash">This includes code from the current step only. Review it before copying. CodeDaddy sends nothing.</p>
-              <label htmlFor="tanong-card-text" className="sr-only">Question text</label>
-              <textarea id="tanong-card-text" readOnly value={questionText} className="mt-3 h-40 w-full resize-y rounded border border-hairline bg-void p-3 font-mono text-[12px] leading-relaxed text-chalk" />
+              <label htmlFor="question-card-text" className="sr-only">Question text</label>
+              <textarea id="question-card-text" readOnly value={questionText} className="mt-3 h-40 w-full resize-y rounded border border-hairline bg-void p-3 font-mono text-[12px] leading-relaxed text-chalk" />
               <button type="button" onClick={() => void copyQuestion()} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded bg-primary px-4 py-2 font-mono text-[11px] font-bold text-on-primary">
                 <Icon name="description" size={16} /> {questionCopied ? "Copied" : "Copy question"}
               </button>
@@ -1195,8 +1195,8 @@ export function Workspace({ course }: { course: Course }) {
             ) : null}
             <div className="relative shrink-0">
               {burst > 0 ? <ParticleBurst key={`burst-${burst}`} count={14} /> : null}
-            {phase === "passed" ? baonEndsHere ? (
-                <Link href="/dashboard" onNavigate={saveBaonExit} className="flex h-9 items-center gap-2 rounded-lg bg-secondary px-5 font-bold text-on-secondary">
+            {phase === "passed" ? planEndsHere ? (
+                <Link href="/dashboard" onNavigate={saveStudyPlanExit} className="flex h-9 items-center gap-2 rounded-lg bg-secondary px-5 font-bold text-on-secondary">
                   Finish Session
                   <Icon name="arrow_forward" size={18} />
                 </Link>

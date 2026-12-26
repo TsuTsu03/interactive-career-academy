@@ -17,10 +17,10 @@ interface DiagnosticResult {
 
 const headingCheck: ReactTestSpec = {
   id: "jsx-heading",
-  label: "The heading shows Kumusta, React!",
+  label: "The heading shows Hello, React!",
   kind: "react-text-equals",
   selector: "h1",
-  value: "Kumusta, React!",
+  value: "Hello, React!",
 };
 
 function passedCheck(result: ReactRunResult): boolean {
@@ -36,16 +36,16 @@ export default function ReactRuntimeHarnessPage() {
     setResults([]);
 
     const valid = await runLearnerReact(
-      'function App() { return <h1 className="greeting">Kumusta, React!</h1>; }',
+      'function App() { return <h1 className="greeting">Hello, React!</h1>; }',
       [headingCheck],
     );
     const validTsx = await runLearnerReact(
-      'interface GreetingProps { place: string } function Greeting({ place }: GreetingProps) { return <h1>Kumusta, {place}!</h1>; } function App(): React.ReactNode { return <Greeting place="React" />; }',
+      'interface GreetingProps { place: string } function Greeting({ place }: GreetingProps) { return <h1>Hello, {place}!</h1>; } function App(): React.ReactNode { return <Greeting place="React" />; }',
       [headingCheck],
       { typescript: true },
     );
     const invalid = await runLearnerReact(
-      "function App() { return <h1>Kumusta, React!; }",
+      "function App() { return <h1>Hello, React!; }",
       [headingCheck],
     );
     const timedOut = await runLearnerReact("function App() { return null; }", [headingCheck], {
@@ -53,7 +53,7 @@ export default function ReactRuntimeHarnessPage() {
       timeoutMs: 100,
     });
     const recovered = await runLearnerReact(
-      "function App() { const place = 'React'; return <h1>Kumusta, {place}!</h1>; }",
+      "function App() { const place = 'React'; return <h1>Hello, {place}!</h1>; }",
       [headingCheck],
     );
 

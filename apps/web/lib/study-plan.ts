@@ -1,8 +1,9 @@
 import type { Course } from "@/lib/lesson-ir";
 
-export const baonStorageKey = "aca.baon.v1";
+// Saved in browsers under this name since the first release, so it stays.
+export const studyPlanStorageKey = "aca.baon.v1";
 
-export interface BaonPlan {
+export interface StudyPlan {
   version: 1;
   courseId: string;
   stepIds: string[];
@@ -10,12 +11,12 @@ export interface BaonPlan {
   createdAt: string;
 }
 
-export function buildBaonPlan(
+export function buildStudyPlan(
   course: Course,
   startIndex: number,
   availableMinutes: number,
   createdAt: string,
-): BaonPlan | null {
+): StudyPlan | null {
   if (!Number.isInteger(startIndex) || startIndex < 0 || startIndex >= course.steps.length) {
     return null;
   }
@@ -39,9 +40,9 @@ export function buildBaonPlan(
   };
 }
 
-export function restoreBaonPlan(value: unknown, course: Course): BaonPlan | null {
+export function restoreStudyPlan(value: unknown, course: Course): StudyPlan | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const plan = value as Partial<BaonPlan>;
+  const plan = value as Partial<StudyPlan>;
   if (
     plan.version !== 1 ||
     plan.courseId !== course.id ||
@@ -54,5 +55,5 @@ export function restoreBaonPlan(value: unknown, course: Course): BaonPlan | null
   }
   const known = new Set(course.steps.map((step) => step.id));
   if (plan.stepIds.some((id) => !known.has(id))) return null;
-  return plan as BaonPlan;
+  return plan as StudyPlan;
 }

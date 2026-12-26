@@ -8,7 +8,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { curriculum } from "@/content/curriculum";
 import { conceptById } from "@/content/concepts";
 import { useCurriculumProgress } from "@/hooks/use-curriculum-progress";
-import { baonStorageKey, buildBaonPlan } from "@/lib/baon";
+import { studyPlanStorageKey, buildStudyPlan } from "@/lib/study-plan";
 import { createPassport, importPassport } from "@/lib/passport";
 import {
   freshMistakeState,
@@ -23,7 +23,7 @@ export function LearningTools() {
   const { ready, progress, refresh } = useCurriculumProgress();
   const [passportStatus, setPassportStatus] = useState<Status>(null);
   const [minutes, setMinutes] = useState(20);
-  const [baonStatus, setBaonStatus] = useState<Status>(null);
+  const [planStatus, setPlanStatus] = useState<Status>(null);
   const [mistakeState, setMistakeState] = useState<MistakeState>(freshMistakeState());
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -57,7 +57,7 @@ export function LearningTools() {
     ? Math.min(progress[activeCourse.id].completedCount, activeCourse.steps.length - 1)
     : 0;
   const plan = activeCourse
-    ? buildBaonPlan(activeCourse, activeStepIndex, minutes, "")
+    ? buildStudyPlan(activeCourse, activeStepIndex, minutes, "")
     : null;
   const firstMinutes = activeCourse?.steps[activeStepIndex]?.estimatedMinutes ?? 5;
   const museumEntries = topMistakes(mistakeState);
@@ -93,9 +93,9 @@ export function LearningTools() {
     }
   }
 
-  function startBaon() {
+  function saveStudyPlan() {
     if (!plan || !activeCourse || plan.stepIds.length === 0) {
-      setBaonStatus({
+      setPlanStatus({
         tone: "error",
         message: `The next step needs about ${firstMinutes} minutes. Choose more time before starting.`,
       });
@@ -103,13 +103,13 @@ export function LearningTools() {
     }
     try {
       const savedPlan = { ...plan, createdAt: new Date().toISOString() };
-      localStorage.setItem(baonStorageKey, JSON.stringify(savedPlan));
-      setBaonStatus({
+      localStorage.setItem(studyPlanStorageKey, JSON.stringify(savedPlan));
+      setPlanStatus({
         tone: "success",
         message: `${plan.stepIds.length} ${plan.stepIds.length === 1 ? "step" : "steps"} planned for about ${plan.estimatedMinutes} minutes.`,
       });
     } catch {
-      setBaonStatus({ tone: "error", message: "Browser storage could not save this plan." });
+      setPlanStatus({ tone: "error", message: "Browser storage could not save this plan." });
     }
   }
 
@@ -146,14 +146,14 @@ export function LearningTools() {
             <StatusLine status={passportStatus} />
           </section>
 
-          <section className="rounded-2xl border border-hairline bg-panel p-5 sm:p-7" aria-labelledby="baon-heading">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-gold">Baon Mode</p>
-            <h2 id="baon-heading" className="mt-3 font-display text-[26px] font-bold text-chalk">Plan a short study session</h2>
+          <section className="rounded-2xl border border-hairline bg-panel p-5 sm:p-7" aria-labelledby="study-plan-heading">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-gold">Study Planner</p>
+            <h2 id="study-plan-heading" className="mt-3 font-display text-[26px] font-bold text-chalk">Plan a short study session</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-ash">
               Choose the minutes you have. CodeDaddy keeps every lesson intact and stops the plan before the next step would run over.
             </p>
-            <label htmlFor="baon-minutes" className="mt-6 block text-[14px] font-semibold text-chalk">Minutes available</label>
-            <input id="baon-minutes" type="number" min={5} max={120} step={5} value={minutes} onChange={(event) => setMinutes(Math.max(1, Math.min(120, Number(event.target.value) || 1)))} className="mt-2 min-h-11 w-32 rounded-lg border border-hairline bg-void px-3 font-mono text-[15px] text-chalk" />
+            <label htmlFor="study-plan-minutes" className="mt-6 block text-[14px] font-semibold text-chalk">Minutes available</label>
+            <input id="study-plan-minutes" type="number" min={5} max={120} step={5} value={minutes} onChange={(event) => setMinutes(Math.max(1, Math.min(120, Number(event.target.value) || 1)))} className="mt-2 min-h-11 w-32 rounded-lg border border-hairline bg-void px-3 font-mono text-[15px] text-chalk" />
             {activeCourse ? (
               <div className="mt-5 rounded-lg border border-hairline bg-raised p-4 text-[14px] text-ash">
                 <p className="font-semibold text-chalk">{activeCourse.title}</p>
@@ -165,10 +165,10 @@ export function LearningTools() {
               </div>
             ) : null}
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={startBaon} disabled={!activeCourse} className="min-h-11 rounded-lg bg-secondary px-4 py-3 font-mono text-[12px] font-bold text-on-secondary disabled:opacity-50">Save this plan</button>
+              <button type="button" onClick={saveStudyPlan} disabled={!activeCourse} className="min-h-11 rounded-lg bg-secondary px-4 py-3 font-mono text-[12px] font-bold text-on-secondary disabled:opacity-50">Save this plan</button>
               {activeCourse && plan?.stepIds.length ? <Link href={`/learn/${activeCourse.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-hairline px-4 py-3 font-mono text-[12px] text-chalk">Open course <Icon name="arrow_forward" size={16} /></Link> : null}
             </div>
-            <StatusLine status={baonStatus} />
+            <StatusLine status={planStatus} />
           </section>
 
           <section className="rounded-2xl border border-hairline bg-panel p-5 sm:p-7 lg:col-span-2" aria-labelledby="museum-heading">

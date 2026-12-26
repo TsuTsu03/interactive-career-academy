@@ -35,7 +35,7 @@ The donation prompt waits until the learner has finished at least one whole proj
 | `/capstones/[capstoneId]/submit` | Signed-in project-link record, with a local draft fallback |
 | `/evidence` | Private Skill Evidence Ledger |
 | `/proof` | Share-ready proof page derived from verified browser work |
-| `/tools` | Progress Passport, Baon Mode, Tanong Card, and recovery tools |
+| `/tools` | Progress Passport, Study Planner, Question Card, and recovery tools |
 | `/review` | Spaced review session |
 | `/certificate` | Account-backed certificate readiness and issuance |
 | `/certificate/[code]` | Public certificate record |

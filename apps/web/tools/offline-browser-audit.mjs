@@ -274,7 +274,7 @@ try {
   const passportRoundTrip = await evaluate(`JSON.parse(localStorage.getItem("aca.progress.v2.html-basics")).game?.xp === ${JSON.stringify(originalRecord.game?.xp ?? 0)}`);
 
   const setMinutes = (value) => evaluate(`(() => {
-    const input = document.querySelector("#baon-minutes");
+    const input = document.querySelector("#study-plan-minutes");
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
     setter.call(input, ${JSON.stringify(String(value))});
     input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -285,7 +285,7 @@ try {
   await setMinutes(5);
   await evaluate(`([...document.querySelectorAll("button")].find((node) => node.textContent?.includes("Save this plan")))?.click()`);
   await waitFor(`document.body.textContent?.includes("planned for about")`);
-  const baonStored = await evaluate(`(() => {
+  const studyPlanStored = await evaluate(`(() => {
     const plan = JSON.parse(localStorage.getItem("aca.baon.v1"));
     return plan?.version === 1 && plan.courseId === "html-basics" && plan.stepIds.length === 1;
   })()`);
@@ -316,7 +316,7 @@ try {
     textarea.dispatchEvent(new Event("input", { bubbles: true }));
   })()`);
   await evaluate(`([...document.querySelectorAll("button")].find((node) => node.textContent?.includes("Run Code")))?.click()`);
-  await waitFor(`document.body.textContent?.includes("Make a Tanong Card")`);
+  await waitFor(`document.body.textContent?.includes("Make a Question Card")`);
   const recoveryFirstLevel = await evaluate(`(() => ({
     checkerMessage: document.body.textContent?.includes("Here is the next thing to inspect"),
     inspectButton: [...document.querySelectorAll("button")].some((node) => node.textContent?.includes("Show where to inspect")),
@@ -335,10 +335,10 @@ try {
     authoredHintVisible: document.body.textContent?.includes("Use each hint as a direction"),
     solutionNotExposed: !document.body.textContent?.includes("Show solution"),
   }))()`);
-  await evaluate(`([...document.querySelectorAll("button")].find((node) => node.textContent?.includes("Make a Tanong Card")))?.click()`);
-  await waitFor(`Boolean(document.querySelector("#tanong-card-text"))`);
-  const tanongCard = await evaluate(`(() => {
-    const card = document.querySelector("#tanong-card-text");
+  await evaluate(`([...document.querySelectorAll("button")].find((node) => node.textContent?.includes("Make a Question Card")))?.click()`);
+  await waitFor(`Boolean(document.querySelector("#question-card-text"))`);
+  const questionCard = await evaluate(`(() => {
+    const card = document.querySelector("#question-card-text");
     return {
       currentStepOnlyNotice: document.body.textContent?.includes("current step only"),
       saysNothingSent: document.body.textContent?.includes("sends nothing"),
@@ -350,7 +350,7 @@ try {
   await evaluate(`([...document.querySelectorAll("button")].find((node) => node.textContent?.trim() === "Copy question"))?.click()`);
   await waitFor(`document.body.textContent?.includes("Copied")`);
   await evaluate(`([...document.querySelectorAll("button")].find((node) => node.textContent?.trim() === "Learn"))?.click()`);
-  await screenshot("recovery-tanong-375.png");
+  await screenshot("recovery-question-card-375.png");
   await evaluate(`([...document.querySelectorAll("button")].find((node) => node.textContent?.includes("Run Code")))?.click()`);
   await waitFor(`JSON.parse(localStorage.getItem("aca.mistakes.v1"))?.entries?.[0]?.count === 2`);
   const mistakeStorage = await evaluate(`(() => {
@@ -363,7 +363,7 @@ try {
       containsLearnerCode: JSON.stringify(state).includes("<!DOCTYPE") || "files" in (entry ?? {}) || "code" in (entry ?? {}),
     };
   })()`);
-  await screenshot("character-guard-tanong-375.png");
+  await screenshot("character-guard-question-card-375.png");
   await evaluate(`localStorage.removeItem("aca.baon.v1")`);
 
   await navigate("/tools");
@@ -391,9 +391,9 @@ try {
     passportDownload: true,
     newerVersionPreserved,
     passportRoundTrip,
-    baonStored,
+    studyPlanStored,
     characterGuard,
-    tanongCard,
+    questionCard,
     recoveryFirstLevel,
     recoverySecondLevel,
     recoveryThirdLevel,
@@ -524,14 +524,14 @@ try {
     !accessTools.passportDownload ||
     !accessTools.newerVersionPreserved ||
     !accessTools.passportRoundTrip ||
-    !accessTools.baonStored ||
+    !accessTools.studyPlanStored ||
     !accessTools.characterGuard.warning ||
     !accessTools.characterGuard.graderDidNotRun ||
-    !accessTools.tanongCard.currentStepOnlyNotice ||
-    !accessTools.tanongCard.saysNothingSent ||
-    !accessTools.tanongCard.includesTask ||
-    !accessTools.tanongCard.includesFailure ||
-    !accessTools.tanongCard.includesCode ||
+    !accessTools.questionCard.currentStepOnlyNotice ||
+    !accessTools.questionCard.saysNothingSent ||
+    !accessTools.questionCard.includesTask ||
+    !accessTools.questionCard.includesFailure ||
+    !accessTools.questionCard.includesCode ||
     !accessTools.recoveryFirstLevel.checkerMessage ||
     !accessTools.recoveryFirstLevel.inspectButton ||
     !accessTools.recoveryFirstLevel.hintStillLocked ||
